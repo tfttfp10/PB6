@@ -23,8 +23,10 @@ public interface BookingRoomRepository extends JpaRepository<BookingRoom, Intege
             "    UPPER(b.status) NOT IN ('CANCELED', 'EXPIRED', 'NO_SHOW', 'CHECKED_OUT') " +
             "    AND NOT (UPPER(b.status) = 'PENDING_DEPOSIT' AND b.createdAt < :pendingExpiryThreshold)" +
             ")) " +
-            "AND br.plannedCheckin < :checkOutDate " +
-            "AND br.plannedCheckout > :checkInDate")
+            "AND (" +
+            "    (br.plannedCheckin < :checkOutDate AND br.plannedCheckout > :checkInDate) " +
+            "    OR (UPPER(b.status) = 'CHECKED_IN' AND :checkInDate <= CURRENT_DATE)" +
+            ")")
     boolean existsOverlappingActiveBooking(
             @Param("roomId") Integer roomId,
             @Param("checkInDate") LocalDate checkInDate,
@@ -41,8 +43,10 @@ public interface BookingRoomRepository extends JpaRepository<BookingRoom, Intege
             "    UPPER(b.status) NOT IN ('CANCELED', 'EXPIRED', 'NO_SHOW', 'CHECKED_OUT') " +
             "    AND NOT (UPPER(b.status) = 'PENDING_DEPOSIT' AND b.createdAt < :pendingExpiryThreshold)" +
             ")) " +
-            "AND br.plannedCheckin < :checkOutDate " +
-            "AND br.plannedCheckout > :checkInDate")
+            "AND (" +
+            "    (br.plannedCheckin < :checkOutDate AND br.plannedCheckout > :checkInDate) " +
+            "    OR (UPPER(b.status) = 'CHECKED_IN' AND :checkInDate <= CURRENT_DATE)" +
+            ")")
     boolean existsOverlappingActiveBookingExcludingBooking(
             @Param("roomId") Integer roomId,
             @Param("excludeBookingId") Integer excludeBookingId,
@@ -58,6 +62,7 @@ public interface BookingRoomRepository extends JpaRepository<BookingRoom, Intege
             LEFT JOIN FETCH r.roomType rt
             WHERE br.plannedCheckin < :endExclusive
               AND br.plannedCheckout > :start
+              AND (br.status IS NULL OR UPPER(br.status) <> 'CANCELED')
               AND UPPER(b.status) IN ('CONFIRMED', 'CHECKED_IN', 'CHECKED_OUT')
             """)
     List<BookingRoom> findConfirmedOverlappingBookingRooms(@Param("start") LocalDate start,
