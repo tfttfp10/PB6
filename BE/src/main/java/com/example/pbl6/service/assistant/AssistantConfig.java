@@ -43,6 +43,7 @@ public class AssistantConfig {
         boolean local = environment.acceptsProfiles(Profiles.of("local"));
         boolean allowLoopbackHttp = local
                 || environment.getProperty("assistant.allow-local-http", Boolean.class, false);
+        boolean allowPrivateHttp = environment.getProperty("assistant.allow-private-http", Boolean.class, false);
         this.secureCookie = !local;
         String normalizedBase = (url == null ? "" : url.trim()).replaceAll("/+$", "");
         this.baseUri = URI.create(normalizedBase);
@@ -51,8 +52,11 @@ public class AssistantConfig {
         if (enabled && (!Set.of("production", "demo_synthetic").contains(mode)
                 || token.isBlank() || token.length() > 512 || !token.matches("[!-~]+")
                 || endpoint.getUserInfo() != null || endpoint.getQuery() != null
-                || !("https".equals(endpoint.getScheme()) || (allowLoopbackHttp && "http".equals(endpoint.getScheme())
-                     && Set.of("127.0.0.1", "localhost", "::1").contains(endpoint.getHost())))
+                || !("https".equals(endpoint.getScheme())
+                     || ("http".equals(endpoint.getScheme())
+                         && ((allowLoopbackHttp && Set.of("127.0.0.1", "localhost", "::1").contains(endpoint.getHost()))
+                             || (allowPrivateHttp && endpoint.getHost() != null
+                                 && endpoint.getHost().endsWith(".railway.internal")))))
                 || (mode.equals("demo_synthetic") && !local))) {
             throw new IllegalArgumentException("Invalid assistant server configuration");
         }
