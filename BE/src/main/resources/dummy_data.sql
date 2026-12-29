@@ -24,7 +24,8 @@ INSERT INTO room_type
 VALUES
 (1,'Standard',2,850000,'Wi-Fi, TV, air conditioning','Standard room'),
 (2,'Deluxe',2,1250000,'Wi-Fi, TV, minibar, balcony','Deluxe room'),
-(3,'Suite',3,2400000,'Wi-Fi, TV, living area, bathtub','Suite room');
+(3,'Suite',3,2400000,'Wi-Fi, TV, living area, bathtub','Suite room'),
+(4,'Test',2,1000,'Wi-Fi','Test room type');
 
 INSERT INTO service_category (category_id,category_name) VALUES
 (1,'Food and Beverage'),
@@ -113,7 +114,8 @@ VALUES
 (9,'301',3,3,'AVAILABLE',NULL,'2026-12-27 08:00:00'),
 (10,'302',3,3,'AVAILABLE',NULL,'2026-12-27 08:00:00'),
 (11,'303',3,3,'AVAILABLE',NULL,'2026-12-27 08:00:00'),
-(12,'304',3,3,'CLEANING',NULL,'2026-12-27 08:00:00');
+(12,'304',3,3,'CLEANING',NULL,'2026-12-27 08:00:00'),
+(13,'305',4,3,'AVAILABLE',NULL,'2026-12-27 08:00:00');
 
 -- 3. Work schedules (1 Nov 2026 - 31 Jan 2027), equipment
 
